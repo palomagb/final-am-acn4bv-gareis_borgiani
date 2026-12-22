@@ -100,4 +100,9 @@
     <string name="toast_enter_email_recover">Ingresá tu email arriba para recuperar la contraseña</string>
     <string name="toast_recover_email_sent">Te enviamos un correo para restablecer tu contraseña</string>
     <string name="toast_recover_email_error">No se pudo enviar el correo: %1$s</string>
+
+    <string name="banner_recordatorios_activos">Recordatorios activos: %1$s</string>
+    <string name="rem_alimentacion">Alimentación</string>
+    <string name="rem_hidratacion">Hidratación</string>
+    <string name="rem_medicacion">Medicación</string>
 </resources>

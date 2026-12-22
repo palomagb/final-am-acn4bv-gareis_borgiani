@@ -280,6 +280,19 @@
                 </LinearLayout>
             </LinearLayout>
 
+            <TextView
+                android:background="@drawable/border_history"
+                android:gravity="center"
+                android:id="@+id/tv_recordatorios_activos"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/margin_bottom_medium"
+                android:layout_width="match_parent"
+                android:padding="@dimen/margin_bottom_elements"
+                android:textColor="@color/primary_green"
+                android:textSize="@dimen/text_size_history"
+                android:textStyle="bold"
+                android:visibility="gone"/>
+
             <ScrollView
                 android:id="@+id/scroll_historial"
                 android:layout_width="match_parent"
@@ -296,6 +309,7 @@
             </ScrollView>
 
             <LinearLayout
+                android:id="@+id/card_api_tip"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/margin_top_medium"

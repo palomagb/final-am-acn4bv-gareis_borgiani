@@ -93,7 +93,7 @@ public class ProfileActivity extends AppCompatActivity {
 
         // cargar estado guardado antes de activar los listeners
         switchNotificaciones.setChecked(preferences.getBoolean("pref_notificaciones", false));
-        switchTips.setChecked(preferences.getBoolean("pref_tips", false));
+        switchTips.setChecked(preferences.getBoolean("pref_tips", true));
         switchAlimentacion.setChecked(preferences.getBoolean("pref_alimentacion", false));
         switchMedicacion.setChecked(preferences.getBoolean("pref_medicacion", false));
 

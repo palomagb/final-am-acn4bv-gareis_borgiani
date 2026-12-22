@@ -12,6 +12,8 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.text.TextUtils;
+import android.view.View;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -44,14 +46,15 @@ import retrofit2.Response;
 
 public class MainActivity extends AppCompatActivity {
 
-    private LinearLayout containerHistorial;
-    private TextView tvNombreMascota, tvDisplayEdad, tvDisplayPeso, tvDisplayEspecie, tvDisplayGenero, tvApiTip;
+    private LinearLayout containerHistorial, cardApiTip;
+    private TextView tvNombreMascota, tvDisplayEdad, tvDisplayPeso, tvDisplayEspecie, tvDisplayGenero, tvApiTip, tvRecordatoriosActivos;
     private Button btnComida, btnAgua, btnPaseo, btnJuego, btnHigiene, btnMedicacion;
     private ImageView ivFoto;
 
     private String especieActual = "general";
     private final List<PetTip> tipsCargados = new ArrayList<>();
     private int tipIndex = 0;
+    private String especieFotoCargada = "";
 
     @SuppressLint("ClickableViewAccessibility")
     @Override
@@ -106,6 +109,8 @@ public class MainActivity extends AppCompatActivity {
         tvDisplayEspecie = findViewById(R.id.tv_display_especie);
         tvDisplayGenero = findViewById(R.id.tv_display_genero);
         tvApiTip = findViewById(R.id.tv_api_tip);
+        cardApiTip = findViewById(R.id.card_api_tip);
+        tvRecordatoriosActivos = findViewById(R.id.tv_recordatorios_activos);
 
         ivFoto = findViewById(R.id.iv_foto_mascota);
         ivFoto.setClipToOutline(true);
@@ -129,6 +134,40 @@ public class MainActivity extends AppCompatActivity {
             v.performClick();
             return false;
         });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        aplicarPreferencias();
+    }
+
+    private void aplicarPreferencias() {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        String prefsName = (user != null) ? "PetCarePrefs_" + user.getUid() : "PetCarePrefs";
+        SharedPreferences preferences = getSharedPreferences(prefsName, MODE_PRIVATE);
+
+        boolean mostrarTips = preferences.getBoolean("pref_tips", true);
+        cardApiTip.setVisibility(mostrarTips ? View.VISIBLE : View.GONE);
+
+        List<String> activos = new ArrayList<>();
+        if (preferences.getBoolean("pref_alimentacion", false)) {
+            activos.add(getString(R.string.rem_alimentacion));
+        }
+        if (preferences.getBoolean("pref_notificaciones", false)) {
+            activos.add(getString(R.string.rem_hidratacion));
+        }
+        if (preferences.getBoolean("pref_medicacion", false)) {
+            activos.add(getString(R.string.rem_medicacion));
+        }
+
+        if (activos.isEmpty()) {
+            tvRecordatoriosActivos.setVisibility(View.GONE);
+        } else {
+            String lista = TextUtils.join(" · ", activos);
+            tvRecordatoriosActivos.setText(getString(R.string.banner_recordatorios_activos, lista));
+            tvRecordatoriosActivos.setVisibility(View.VISIBLE);
+        }
     }
 
     private void configurarBotones() {
@@ -407,12 +446,28 @@ public class MainActivity extends AppCompatActivity {
         PetTip actual = lista.get(tipIndex % lista.size());
         tvApiTip.setText(actual.getTip());
 
-        if (actual.getImagenUrl() != null && !actual.getImagenUrl().isEmpty()) {
-            Glide.with(this)
-                    .load(actual.getImagenUrl())
-                    .placeholder(R.drawable.img_generica)
-                    .error(R.drawable.img_generica)
-                    .into(ivFoto);
+        // Carga la foto con Glide una sola vez para la especie de la mascota
+        if (!especieActual.equals(especieFotoCargada)) {
+            String urlFoto = null;
+            for (PetTip t : lista) {
+                if (especieActual.equalsIgnoreCase(t.getEspecie())
+                        && t.getImagenUrl() != null && !t.getImagenUrl().isEmpty()) {
+                    urlFoto = t.getImagenUrl();
+                    break;
+                }
+            }
+            if (urlFoto == null && actual.getImagenUrl() != null && !actual.getImagenUrl().isEmpty()) {
+                urlFoto = actual.getImagenUrl();
+            }
+
+            if (urlFoto != null) {
+                Glide.with(this)
+                        .load(urlFoto)
+                        .placeholder(R.drawable.img_generica)
+                        .error(R.drawable.img_generica)
+                        .into(ivFoto);
+                especieFotoCargada = especieActual;
+            }
         }
     }
 
