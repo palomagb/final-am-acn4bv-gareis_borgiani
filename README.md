@@ -1,4 +1,4 @@
-# TP2 Aplicaciones Móviles - "Pet Care Tracker"
+# Aplicaciones Móviles - "Pet Care Tracker"
 
 **Institución:** Escuela de Arte Multimedial Da Vinci  
 **Materia:** Aplicaciones Móviles  
@@ -8,81 +8,104 @@
 
 Para el desarrollo de la interfaz se trabajó bajo un **concepto minimalista y orgánico**. La elección de la paleta de colores, como tonos verdes suaves y crema, busca transmitir una sensación de bienestar y cuidado animal.
 
-## 1. Introducción y Arquitectura del Proyecto
-A nivel técnico, me aseguré de que el proyecto respete estrictamente las buenas prácticas de desarrollo en Android, dando cumplimiento a los requisitos obligatorios de la cátedra:
+## 1. Introducción y arquitectura del proyecto
 
-* **Organización de Recursos:** Independicé el diseño visual de la lógica de programación. Todos los textos, tamaños y paletas los aislé de forma apropiada en `strings.xml` (incluyendo formateo HTML con etiquetas `<b>` para resaltados), `dimens.xml` y `colors.xml`, garantizando un código limpio.
-* **Diseño de Interfaz (UI/UX) y Colores:** Definí una paleta cromática armónica. Respecto a entregas anteriores, estilicé los botones y estructuré la información analítica en filas modulares con bordes redondeados, mejorando drásticamente la legibilidad y la estética visual.
-* **Control de Versiones:** Al ser un proyecto individual, gestioné el repositorio en su totalidad, realizando múltiples *commits* iterativos a lo largo del desarrollo. Además, utilicé la convención **Conventional Commits** (ej: `feat`, `fix`, `ui`) para documentar claramente la evolución del código.
+**Pet Care Tracker** es una aplicación móvil Android desarrollada en Java, orientada a la gestión integral y al seguimiento diario del cuidado de mascotas. El proyecto prioriza una arquitectura modular, una interfaz limpia centrada en la experiencia de usuario y persistencia híbrida en la nube y local.
+
+### Stack tecnológico y buenas prácticas
+
+| Aspecto | Implementación |
+| :--- | :--- |
+| **Lenguaje y plataforma** | Android nativo en Java (`AppCompatActivity`, XML) |
+| **Autenticación** | **Firebase Authentication** (inicio de sesión, registro, cierre de sesión y recuperación de contraseña por correo con `sendPasswordResetEmail()`) |
+| **Base de datos en la nube** | **Cloud Firestore** (colecciones `Usuarios`, `Mascotas` y subcolección `Mascotas/{uid}/Actividades` ordenada por `timestamp`) |
+| **Persistencia local** | `SharedPreferences` segmentado por usuario (`PetCarePrefs_{uid}`) para caché local y preferencias |
+| **Consumo de datos remotos** | **Retrofit + Gson** consumiendo `tips_mascotas.json` alojado en GitHub |
+| **Carga de imágenes remotas** | **Glide** para descarga y renderizado asíncrono de imágenes por especie con respaldo local (`img_generica`) |
+| **Organización de recursos** | Textos (incluyendo formateo HTML y parámetros dinámicos), medidas y colores centralizados en `strings.xml`, `dimens.xml` y `colors.xml` (sin valores hardcodeados) |
+| **Arquitectura modular** | Separación de responsabilidades en paquetes `model` (`ActividadMascota`, `PetTip`) y `network` (`PetTipsApi`, `RetrofitClient`) |
+| **Control de versiones** | GitHub con commits iterativos bajo la convención **Conventional Commits** (`feat:`, `fix:`, `refactor:`, `ui:`, `docs:`) |
 
 ---
 
-## 2. Flujo de Navegación y Pasaje de Datos
-La aplicación cuenta con varias pantallas que permiten una navegación robusta y fluida entre las distintas características del sistema (`LoginActivity`, `RegisterActivity`, `SetupPetActivity`, `MainActivity`, `ProfileActivity`).
+## 2. Flujo de navegación y pasaje de datos
 
-**Pasaje de Datos y Persistencia:** La comunicación entre `Activities` la realizo a través de `Intents`. Para la gestión de sesión y pasaje de estado de las ventanas, utilizo banderas de optimización de pila (`FLAG_ACTIVITY_CLEAR_TOP`). El estado y los datos sensibles (perfil de la mascota) los centralicé a través de la implementación de **Firebase Authentication** y **Cloud Firestore**, permitiendo que cada activity recupere los datos en tiempo real (ID de usuario, nombre, especie, peso) sin necesidad de sobrecargar la memoria con envíos masivos de paquetes temporales (`Extras`).
+La aplicación cuenta con **6 pantallas** conectadas mediante `Intents` y banderas de optimización de pila (`FLAG_ACTIVITY_CLEAR_TOP`, `FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_CLEAR_TASK`):
+
+> `SplashActivity` → `LoginActivity` ⇄ `RegisterActivity` → `SetupPetActivity` → `MainActivity` ⇄ `ProfileActivity`
+
+* **Pasaje de datos (`Extras`):** Desde `MainActivity` se envían `EXTRA_PET_NAME`, `EXTRA_PET_SPECIES` y `EXTRA_ACTIVITY_COUNT` hacia `ProfileActivity` mediante `Intent.putExtra()`, con respaldo en Firestore ante cualquier eventualidad.
+* **Persistencia híbrida:** Todos los datos principales del usuario, su mascota y el historial de cuidados se sincronizan en Cloud Firestore, mientras que las preferencias de la cuenta y la caché de lectura rápida se mantienen en `SharedPreferences` por `UID`.
 
 ---
 
-## 3. Descripción Funcional por Pantallas
+## 3. Descripción funcional por pantallas
 
 ### Pantalla de bienvenida: Splash Screen
+<img width="300" alt="Pet Care Tracker (1)" src="https://github.com/user-attachments/assets/de03c867-ec19-4d15-afec-c8e0fcba002a" />
       
 Se mantuvo la implementación de una **Splash Screen** como punto de entrada a la aplicación para que al iniciarla se pueda visualizar el nombre y logo de la app, teniendo una transición que dura unos segundos para luego pasar a la pantalla principal, generando una mejor experiencia UX.
 
-<img width="300" alt="Pet Care Tracker (1)" src="https://github.com/user-attachments/assets/de03c867-ec19-4d15-afec-c8e0fcba002a" />
 
-### Pantalla 1: Login / Autenticación (`LoginActivity.java`)
+
+### Pantalla 1: Login y Autenticación (`LoginActivity.java`)
 <img width="300" alt="Screenshot_20260701_181406" src="https://github.com/user-attachments/assets/e9b19442-1341-409f-ab7a-bc1b0b432d5c" />
+<img width="300" alt="Screenshot_20261222_165439" src="https://github.com/user-attachments/assets/bbc4ff32-5ad3-45e9-ace8-7a22557b0573" />
+<img width="300" alt="resetpass" src="https://github.com/user-attachments/assets/07eb4a13-cce1-4302-86bb-8664294cd55a" />
 
-* **Funcionalidad Esperada:** Permitir el ingreso seguro del usuario o derivarlo al registro.
-* **Comportamiento Dinámico:** Implementé **Firebase Auth** para verificar las credenciales. Al ingresar correctamente, el sistema enruta al usuario al Dashboard. Un `TextView` con formato interactivo (y un evento de escucha aplicado) permite redirigir a los usuarios nuevos hacia el registro.
-* **Layouts y Views:** Hice uso de `ConstraintLayout` para centrar los elementos de manera responsiva, utilizando `EditText` para credenciales y `Button` para la acción principal.
 
-### Pantalla 2: Creación de Perfil (`RegisterActivity.java`)
+* **Funcionalidad:** Permite el ingreso seguro del usuario, la recuperación de contraseña ante olvidos o el acceso a la pantalla de registro.
+* **Comportamiento dinámico y validaciones:** Valida credenciales mediante Firebase Authentication mostrando un `ProgressBar` durante la consulta y notificaciones `Toast` ante campos vacíos o errores. Al autenticar, consulta `Mascotas/{uid}` en Firestore para redirigir automáticamente a `MainActivity` (si ya registró mascota) o a `SetupPetActivity` (si es la primera vez).
+* **Recuperación de contraseña:** El `TextView` interactivo (`textRecuperar`) invoca `sendPasswordResetEmail()`, validando que el correo esté ingresado y enviando un enlace oficial a la casilla del usuario con confirmación vía `Toast`.
+* **Layouts y Views:** `ConstraintLayout`, `EditText`, `TextView`, `ProgressBar` y `Button`.
+
+### Pantalla 2: Creación de Cuenta (`RegisterActivity.java`)
 <img width="300" alt="Screenshot_20260701_181444" src="https://github.com/user-attachments/assets/c1f8ee95-89b1-4fe9-a991-def8b172a8ae" />
 
-* **Funcionalidad Esperada:** Permitir el registro de un nuevo usuario en el sistema.
-* **Comportamiento Dinámico y Firebase:** Mediante un evento aplicado al botón de registro, capturo los datos de los campos de texto e implemento **Firebase Authentication** para crear la nueva cuenta. Una vez validada por la base de datos, el flujo de navegación deriva automáticamente a la pantalla de configuración inicial de la mascota.
-* **Layouts y Views:** Implementé un diseño estructurado con `ConstraintLayout`, `EditText` para los datos de registro, y un `Button` para accionar el evento.
+
+* **Funcionalidad:** Permite dar de alta un nuevo usuario en el sistema.
+* **Comportamiento dinámico y Firebase:** Valida campos obligatorios y longitud mínima de contraseña (con feedback por `Toast`), crea la cuenta en Firebase Auth, actualiza el nombre visible del perfil y registra el documento correspondiente en la colección `Usuarios` de Cloud Firestore, redirigiendo luego a la configuración inicial de la mascota.
+* **Layouts y Views:** `ConstraintLayout`, `EditText`, `TextView`, `ProgressBar` y `Button`.
 
 ### Pantalla 3: Registro de la Mascota (`SetupPetActivity.java`)
-<img width="300" alt="Screenshot_20260701_181720" src="https://github.com/user-attachments/assets/5f83f3e5-51b1-42a2-922a-f152d18dd856" />
+<img width="300" alt="Screenshot_20261222_164748" src="https://github.com/user-attachments/assets/524f080d-3b65-40a6-bbdf-bb302e3fd8db" />
 
-* **Funcionalidad Esperada:** Recopilar los datos iniciales y reales del animal para el nuevo usuario.
-* **Comportamiento Dinámico y Firebase:** Al interactuar con el botón "Guardar", la aplicación captura los contenidos reales ingresados (nombre, especie, edad, peso) y los almacena permanentemente utilizando **Cloud Firestore**. Para evitar cruce de información, creo un documento único en la colección utilizando el ID exclusivo del usuario (`UID`).
-* **Layouts y Views:** Uso de `TextViews` para las etiquetas y `EditText` para los datos, organizados prolijamente mediante `LinearLayouts` apilados dentro de un `ConstraintLayout` principal.
+
+* **Funcionalidad:** Recopila los datos iniciales reales de la mascota para el usuario recién registrado.
+* **Comportamiento dinámico y Firebase:** Valida y captura nombre, especie, edad, peso y género (mediante `RadioGroup` con opciones *Macho / Hembra*), guardando el documento en `Mascotas/{uid}` en Cloud Firestore e informando el resultado mediante `Toast`.
+* **Layouts y Views:** `ConstraintLayout`, `LinearLayout`, `TextView`, `EditText`, `RadioGroup` / `RadioButton`, `ProgressBar` y `Button`.
 
 ### Pantalla 4: Dashboard Principal (`MainActivity.java`)
-<img width="300" alt="Screenshot_20260701_181524" src="https://github.com/user-attachments/assets/6d499346-89a6-4f06-af23-6f19dd429043" />
-<img width="300" alt="Screenshot_20260701_181547" src="https://github.com/user-attachments/assets/297acf52-762c-4721-97f9-76b0e1ae57ee" />
+<img width="300" alt="Screenshot_20261222_175535" src="https://github.com/user-attachments/assets/04269bb0-973b-4cef-b9ec-1e149278fb18" />
+<img width="300" alt="Screenshot_20261222_184902" src="https://github.com/user-attachments/assets/03f82752-02b2-4822-93cc-ac39939cb98f" />
+<img width="300" alt="Screenshot_20261222_165033" src="https://github.com/user-attachments/assets/57b63087-85ec-4a42-8603-50aaeef3a47a" />
+<img width="300" alt="Screenshot_20261222_165049" src="https://github.com/user-attachments/assets/b85c75e4-a100-4fa8-bacc-289b885bb6c1" />
 
-* **Funcionalidad Esperada:** Es la pantalla central operativa. Muestra los datos de la mascota y permite registrar actividades en tiempo real.
-* **Contenidos Reales e Imágenes:** Muestro en pantalla los datos verídicos obtenidos desde Firestore y agregué una imagen genérica representativa en un `ImageView` con recorte de bordes (`setClipToOutline`) para enriquecer visualmente el producto.
-* **Comportamiento Dinámico y Eventos:** Esta pantalla cumple un rol dinámico fundamental. Desarrollé un panel de botones funcionales (Comida, Agua, Paseo, etc.). Al aplicar el **evento de clic** sobre ellos, la aplicación interactúa calculando la hora actual y **generando vistas dinámicamente**: inyecta un nuevo `TextView` en la posición 0 dentro de un contenedor en un `ScrollView`. Esto permite visualizar un historial autogenerado. Aislé la persistencia de este historial utilizando el UID del usuario (`SharedPreferences` segmentado).
-* **Layouts:** Utilicé un `ConstraintLayout` como raíz, interactuando con `LinearLayouts` verticales y horizontales para agrupar los botones de acción y los elementos del historial.
 
-### Pantalla 5: Perfil de Usuario y Estadísticas (`ProfileActivity.java`)
+* **Funcionalidad:** Pantalla central operativa que exhibe la ficha de la mascota, permite editar edad y peso, registra actividades diarias en la nube, refleja las preferencias del usuario y muestra consejos personalizados desde una URL remota.
+* **Imágenes remotas (Glide):** Descarga y renderiza con **Glide** la imagen correspondiente a la especie de la mascota dentro de un `ImageView` con bordes redondeados (`setClipToOutline`), manteniéndola fija una vez cargada y utilizando `img_generica` como `placeholder` y respaldo ante errores de red.
+* **Actividades dinámicas y Firestore:** Incluye una grilla 2x3 de botones de acción rápida (`+ COMIDA`, `+ AGUA`, `+ PASEO`, `+ JUEGO`, `+ HIGIENE`, `+ REMEDIO`). Al pulsarlos, calcula la hora actual, inserta dinámicamente un nuevo `TextView` al inicio del `ScrollView` (`container_historial`), persiste el registro en la subcolección `Mascotas/{uid}/Actividades` (consultada por `timestamp` descendente), actualiza la caché local y notifica con `Toast`.
+* **Edición en tiempo real:** El botón flotante (`FloatingActionButton`) abre un `AlertDialog` para actualizar edad y peso en Firestore usando `SetOptions.merge()`, reflejando los cambios al instante.
+* **Contenido remoto (Retrofit + Gson):** Tarjeta dinámica *"Consejo para tu mascota"* que consume `tips_mascotas.json` remoto, filtra los consejos según la especie de la mascota y permite rotarlos con el botón *"Otro consejo"*.
+* **Integración con preferencias (`onResume`):** Lee las preferencias guardadas desde `ProfileActivity` para mostrar u ocultar la tarjeta de consejos y desplegar un banner dinámico con los recordatorios activos (*Alimentación*, *Hidratación*, *Medicación*).
+* **Layouts y menú:** `ConstraintLayout` raíz combinado con `LinearLayout` verticales/horizontales, `ScrollView` con control de scroll anidado y `Toolbar` con menú de opciones para ir a *Mi Perfil* (enviando extras) o cerrar sesión.
+
+### Pantalla 5: Perfil de Usuario y Preferencias (`ProfileActivity.java`)
 <img width="300" alt="Screenshot_20260701_181622" src="https://github.com/user-attachments/assets/7fc1ac5e-a157-46a2-9c87-1f41a6044eb0" />
 
 
-* **Funcionalidad Esperada:** Mostrar preferencias de la cuenta, un resumen estadístico de las actividades y permitir el cierre de sesión.
-* **Comportamiento Dinámico y Eventos:** 1. *Cálculo en Tiempo Real:* La pantalla lee el archivo de registros del usuario específico y responde modificando un `TextView` con el cálculo exacto de la cantidad de actividades realizadas.
-  2. *Interactividad:* Implementé una lista de componentes tipo `Switch` (preferencias y tips) que cuentan con eventos `OnCheckedChangeListener`. Al interactuar, la interfaz reacciona devolviendo un feedback visual (`Toast`) al usuario indicando la modificación.
-* **Layouts:** Diseño modular utilizando un `ConstraintLayout` que envuelve diversos `LinearLayouts` (vertical y horizontal). Esto permite que el bloque de estadísticas y las preferencias se agrupen de forma escalable.
-* **Navegación Superior:** Implementé un menú de opciones (*Toolbar*) inflando un archivo XML propio, otorgando atajos rápidos de navegación y un evento para cerrar la sesión con Firebase de forma segura.
+* **Funcionalidad:** Muestra la información de la cuenta, un resumen estadístico de la mascota, los ajustes de preferencias y la opción de cierre de sesión.
+* **Recepción de extras y estadísticas:** Recibe `EXTRA_PET_NAME` y `EXTRA_ACTIVITY_COUNT` desde `MainActivity` (con consulta de respaldo a Firestore) para mostrar el nombre de la mascota y el total de actividades registradas.
+* **Preferencias interactivas:** Cuatro controles `Switch` (*Recordatorio de alimentación*, *Recordatorio de hidratación*, *Recordatorio de medicación* y *Tips de cuidado natural y enriquecimiento*) con `OnCheckedChangeListener`. Cada cambio se persiste por usuario en `SharedPreferences`, notifica mediante `Toast` e impacta directamente en `MainActivity` al regresar.
+* **Layouts y navegación:** `ConstraintLayout` con bloques `LinearLayout` modulares, `Toolbar` superior con flecha de retorno y menú de opciones, y botón dedicado para cerrar sesión en Firebase.
 
 ---
 
-Pet Care Tracker logra combinar un diseño visualmente atractivo con una funcionalidad práctica. La transición desde el mockup hasta la aplicación funcional en Android Studio demuestra un **flujo de trabajo coherente**, donde cada componente de la pantalla tiene una razón de ser y una utilidad clara para el cuidado de la mascota.
+## 4. Conclusión
 
-## Progresión y Roadmap (Versión 2.0)
-Como parte de la evolución del proyecto, he planificado una serie de mejoras técnicas y funcionales que potenciarán la experiencia del usuario en futuras versiones:
+Con el desarrollo de **Pet Care Tracker** se alcanzó una aplicación móvil funcional, escalable y centrada en la experiencia del usuario, cumpliendo integralmente con los requisitos técnicos de la cátedra. La combinación de Firebase Authentication y Cloud Firestore para la gestión de usuarios, mascotas y actividades en la nube, junto con el consumo de datos e imágenes remotas mediante Retrofit y Glide, el pasaje de información con Extras, la sincronización de preferencias locales y la organización modular de recursos y código, consolidan un producto sólido y listo para su uso cotidiano.
 
-* **Imágenes dinámicas en la nube:** Integración de la biblioteca **Glide** para descargar y renderizar fotografías reales de la mascota desde *Firebase Storage*, reemplazando la imagen vectorial genérica del panel principal.
-* **Gestión multimascota:** Expansión de la interfaz y la base de datos para permitir el registro y seguimiento simultáneo de varios animales, implementando un carrusel deslizable en el *Dashboard* para alternar entre perfiles.
-* **Módulo de enriquecimiento y cuidado natural:** Incorporación de categorías avanzadas en el historial para registrar rutinas específicas de bienestar integral, como sesiones de aseo con productos naturales o el uso de alfombras de lamido (*lick mats*) para reducir la ansiedad.
-* **Mejoras de UI en estadísticas:** Implementación de componentes visuales superpuestos (como miniaturas circulares con la foto real del animal) dentro de las tarjetas de la pantalla de perfil para lograr un diseño más inmersivo y personalizado.
+
 
 ## Demo app Pet Care Tracker:
 https://drive.google.com/drive/folders/1jq76qCbzTChJ61su1-jqfGMpfrAnAH1W?usp=sharing
