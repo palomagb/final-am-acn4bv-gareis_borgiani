@@ -85,4 +85,7 @@
     <string name="toast_complete_pet_data">Completá todos los datos de tu mascota</string>
     <string name="toast_pet_registered">¡Mascota registrada!</string>
     <string name="toast_setup_error">Error: %1$s</string>
+    <string name="display_genero_format">Género: %1$s</string>
+    <string name="genero_macho">Macho</string>
+    <string name="genero_hembra">Hembra</string>
 </resources>

@@ -45,7 +45,7 @@ import retrofit2.Response;
 public class MainActivity extends AppCompatActivity {
 
     private LinearLayout containerHistorial;
-    private TextView tvNombreMascota, tvDisplayEdad, tvDisplayPeso, tvDisplayEspecie, tvApiTip;
+    private TextView tvNombreMascota, tvDisplayEdad, tvDisplayPeso, tvDisplayEspecie, tvDisplayGenero, tvApiTip;
     private Button btnComida, btnAgua, btnPaseo, btnJuego, btnHigiene, btnMedicacion;
     private ImageView ivFoto;
 
@@ -104,6 +104,7 @@ public class MainActivity extends AppCompatActivity {
         tvDisplayEdad = findViewById(R.id.tv_display_edad);
         tvDisplayPeso = findViewById(R.id.tv_display_peso);
         tvDisplayEspecie = findViewById(R.id.tv_display_especie);
+        tvDisplayGenero = findViewById(R.id.tv_display_genero);
         tvApiTip = findViewById(R.id.tv_api_tip);
 
         ivFoto = findViewById(R.id.iv_foto_mascota);
@@ -311,6 +312,7 @@ public class MainActivity extends AppCompatActivity {
                             String especie = task.getResult().getString("especie");
                             String edad = task.getResult().getString("edad");
                             String peso = task.getResult().getString("peso");
+                            String genero = task.getResult().getString("genero");
 
                             if (nombre != null) tvNombreMascota.setText(nombre);
                             if (especie != null) {
@@ -320,6 +322,7 @@ public class MainActivity extends AppCompatActivity {
                             }
                             if (edad != null) tvDisplayEdad.setText(getString(R.string.display_edad_format, edad));
                             if (peso != null) tvDisplayPeso.setText(getString(R.string.display_peso_format, peso));
+                            if (genero != null) tvDisplayGenero.setText(getString(R.string.display_genero_format, genero));
 
                             guardarDatos();
                         }
