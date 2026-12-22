@@ -13,10 +13,10 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.FirebaseFirestore;
 
 public class LoginActivity extends AppCompatActivity {
 
-    // variables
     private EditText editCorreo, editPassword;
     private Button botonLogin;
     private TextView botonRegistro;
@@ -28,7 +28,6 @@ public class LoginActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
-        // inicializa firebase
         mAuth = FirebaseAuth.getInstance();
 
         editCorreo = findViewById(R.id.editCorreo);
@@ -37,60 +36,43 @@ public class LoginActivity extends AppCompatActivity {
         botonRegistro = findViewById(R.id.botonRegistro);
         barraProgreso = findViewById(R.id.barraProgreso);
 
-        // bot iniciar sesion
-        botonLogin.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                iniciarSesion();
-            }
-        });
+        botonLogin.setOnClickListener(v -> iniciarSesion());
 
-        // clic del texto de Registro
-        botonRegistro.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                // pantalla de registro
-                Intent intent = new Intent(LoginActivity.this, RegisterActivity.class);
-                startActivity(intent);
-            }
+        botonRegistro.setOnClickListener(v -> {
+            Intent intent = new Intent(LoginActivity.this, RegisterActivity.class);
+            startActivity(intent);
         });
     }
-
 
     private void iniciarSesion() {
         String correo = editCorreo.getText().toString().trim();
         String password = editPassword.getText().toString().trim();
 
-        // validacion: que no esten vacios
         if (correo.isEmpty() || password.isEmpty()) {
-            Toast.makeText(this, "Por favor, completá todos los campos", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.toast_complete_fields, Toast.LENGTH_SHORT).show();
             return;
         }
 
-        // evita multiples clics
         barraProgreso.setVisibility(View.VISIBLE);
         botonLogin.setEnabled(false);
 
-        // conecta con Firebase
         mAuth.signInWithEmailAndPassword(correo, password)
                 .addOnCompleteListener(LoginActivity.this, task -> {
                     if (task.isSuccessful()) {
                         FirebaseUser user = mAuth.getCurrentUser();
                         if (user != null) {
-
                             verificarMascotaYRedirigir(user);
                         }
                     } else {
                         barraProgreso.setVisibility(View.GONE);
                         botonLogin.setEnabled(true);
-                        Toast.makeText(LoginActivity.this, "Error al iniciar sesión.", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(LoginActivity.this, R.string.toast_login_error, Toast.LENGTH_SHORT).show();
                     }
                 });
     }
-    private void verificarMascotaYRedirigir(FirebaseUser user) {
-        com.google.firebase.firestore.FirebaseFirestore db = com.google.firebase.firestore.FirebaseFirestore.getInstance();
 
-        // progressBar.setVisibility(View.VISIBLE);
+    private void verificarMascotaYRedirigir(FirebaseUser user) {
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
 
         db.collection("Mascotas").document(user.getUid()).get()
                 .addOnCompleteListener(taskMascota -> {

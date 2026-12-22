@@ -88,4 +88,12 @@
     <string name="display_genero_format">Género: %1$s</string>
     <string name="genero_macho">Macho</string>
     <string name="genero_hembra">Hembra</string>
+
+    <!-- login y registro -->
+    <string name="toast_complete_fields">Por favor, completá todos los campos</string>
+    <string name="toast_login_error">Error al iniciar sesión.</string>
+    <string name="toast_password_min_length">La contraseña debe tener al menos 6 caracteres</string>
+    <string name="toast_register_success">¡Cuenta creada con éxito!</string>
+    <string name="toast_save_user_error">Error al guardar datos: %1$s</string>
+    <string name="toast_register_error">Error: %1$s</string>
 </resources>
