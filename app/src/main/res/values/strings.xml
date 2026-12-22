@@ -57,5 +57,32 @@
     <string name="title_profile">Mi Perfil</string>
     <string name="welcome_user">¡Hola, %1$s!</string>
     <string name="btn_cerrar_sesion">Cerrar Sesión</string>
+    <string name="greeting_default">¡Hola!</string>
+    <string name="label_actividades_mascota">Actividades de %1$s:</string>
+    <string name="pet_default_label">Mascota</string>
 
+    <!-- formato y toasts -->
+    <string name="display_especie_format">Especie: %1$s</string>
+    <string name="toast_datos_actualizados">Datos actualizados correctamente</string>
+    <string name="toast_error_actualizar">Error al actualizar datos</string>
+    <string name="toast_actividad_registrada">Actividad registrada</string>
+
+    <!-- sección tips desde URL -->
+    <string name="title_api_tip">Consejo para tu mascota</string>
+    <string name="loading_tip">Cargando consejo…</string>
+    <string name="btn_nuevo_tip">Otro consejo</string>
+    <string name="error_tip">No se pudo cargar el consejo</string>
+
+    <!-- perfil y registro de mascota (toasts) -->
+    <string name="toast_hydration_on">Recordatorios de hidratación activados</string>
+    <string name="toast_hydration_off">Recordatorios de hidratación desactivados</string>
+    <string name="toast_tips_on">Tips diarios activados</string>
+    <string name="toast_tips_off">Tips diarios desactivados</string>
+    <string name="toast_food_on">Recordatorios de alimentación activados</string>
+    <string name="toast_food_off">Recordatorios de alimentación desactivados</string>
+    <string name="toast_meds_on">Recordatorios de medicación activados</string>
+    <string name="toast_meds_off">Recordatorios de medicación desactivados</string>
+    <string name="toast_complete_pet_data">Completá todos los datos de tu mascota</string>
+    <string name="toast_pet_registered">¡Mascota registrada!</string>
+    <string name="toast_setup_error">Error: %1$s</string>
 </resources>

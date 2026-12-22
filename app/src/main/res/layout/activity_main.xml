@@ -295,6 +295,43 @@
                     android:orientation="vertical" />
             </ScrollView>
 
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/margin_top_medium"
+                android:background="@drawable/border_history"
+                android:orientation="vertical"
+                android:padding="@dimen/padding_history">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/title_api_tip"
+                    android:textColor="@color/primary_green"
+                    android:textSize="@dimen/text_size_body"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_api_tip"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/margin_top_small"
+                    android:text="@string/loading_tip"
+                    android:textColor="@color/black"
+                    android:textSize="@dimen/text_size_history" />
+
+                <Button
+                    android:id="@+id/btn_nuevo_tip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end"
+                    android:layout_marginTop="@dimen/margin_top_small"
+                    android:backgroundTint="@color/primary_green"
+                    android:text="@string/btn_nuevo_tip"
+                    android:textColor="@color/white"
+                    android:textSize="@dimen/text_size_button" />
+            </LinearLayout>
+
         </LinearLayout>
     </ScrollView>
 
@@ -322,7 +359,7 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="40dp"
-        android:elevation="4dp" />
+        android:layout_marginTop="@dimen/toolbar_margin_top"
+        android:elevation="@dimen/toolbar_elevation" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

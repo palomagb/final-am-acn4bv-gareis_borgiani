@@ -45,7 +45,7 @@ public class SetupPetActivity extends AppCompatActivity {
         String peso = editPeso.getText().toString().trim();
 
         if (nombre.isEmpty() || especie.isEmpty() || edad.isEmpty() || peso.isEmpty()) {
-            Toast.makeText(this, "Completá todos los datos de tu mascota", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.toast_complete_pet_data, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -67,7 +67,7 @@ public class SetupPetActivity extends AppCompatActivity {
             db.collection("Mascotas").document(user.getUid())
                     .set(mascota)
                     .addOnSuccessListener(aVoid -> {
-                        Toast.makeText(SetupPetActivity.this, "¡Mascota registrada!", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(SetupPetActivity.this, R.string.toast_pet_registered, Toast.LENGTH_SHORT).show();
                         Intent intent = new Intent(SetupPetActivity.this, MainActivity.class);
                         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                         startActivity(intent);
@@ -75,7 +75,7 @@ public class SetupPetActivity extends AppCompatActivity {
                     .addOnFailureListener(e -> {
                         barraProgreso.setVisibility(View.GONE);
                         botonGuardar.setEnabled(true);
-                        Toast.makeText(SetupPetActivity.this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                        Toast.makeText(SetupPetActivity.this, getString(R.string.toast_setup_error, e.getMessage()), Toast.LENGTH_SHORT).show();
                     });
         }
     }

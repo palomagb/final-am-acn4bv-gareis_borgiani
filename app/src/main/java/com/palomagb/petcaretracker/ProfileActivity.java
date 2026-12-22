@@ -2,14 +2,19 @@ package com.palomagb.petcaretracker;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.widget.Button;
+import android.widget.Switch;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.FirebaseFirestore;
 
 public class ProfileActivity extends AppCompatActivity {
 
@@ -23,8 +28,8 @@ public class ProfileActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_profile);
 
-        //menú
-        androidx.appcompat.widget.Toolbar toolbar = findViewById(R.id.toolbar_profile);
+        // menú
+        Toolbar toolbar = findViewById(R.id.toolbar_profile);
         setSupportActionBar(toolbar);
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
@@ -46,110 +51,71 @@ public class ProfileActivity extends AppCompatActivity {
             if (nombre != null && !nombre.isEmpty()) {
                 textNombreUsuario.setText(getString(R.string.welcome_user, nombre));
             } else {
-                textNombreUsuario.setText("¡Hola!");
+                textNombreUsuario.setText(R.string.greeting_default);
             }
             textEmailUsuario.setText(email);
         }
 
+        TextView tvLabelActividades = findViewById(R.id.tv_label_actividades);
+        TextView tvContadorActividades = findViewById(R.id.tv_contador_actividades);
 
-        android.widget.TextView tvLabelActividades = findViewById(R.id.tv_label_actividades);
+        String petNameExtra = getIntent().getStringExtra("EXTRA_PET_NAME");
+        int activityCountExtra = getIntent().getIntExtra("EXTRA_ACTIVITY_COUNT", -1);
 
-        if (currentUser != null) {
-            com.google.firebase.firestore.FirebaseFirestore db = com.google.firebase.firestore.FirebaseFirestore.getInstance();
-            db.collection("Mascotas").document(currentUser.getUid()).get()
+        if (petNameExtra != null && !petNameExtra.isEmpty()) {
+            tvLabelActividades.setText(getString(R.string.label_actividades_mascota, petNameExtra));
+        } else if (currentUser != null) {
+            FirebaseFirestore.getInstance()
+                    .collection("Mascotas").document(currentUser.getUid()).get()
                     .addOnCompleteListener(task -> {
                         if (task.isSuccessful() && task.getResult() != null && task.getResult().exists()) {
                             String nombreMascota = task.getResult().getString("nombre");
-                            if (nombreMascota != null && tvLabelActividades != null) {
-                                tvLabelActividades.setText("Actividades de " + nombreMascota + ":");
-                            }
-                        } else {
-                            if (tvLabelActividades != null) {
-                                tvLabelActividades.setText("Actividades de Mascota:");
-                            }
+                            String nombreMostrar = (nombreMascota != null && !nombreMascota.isEmpty())
+                                    ? nombreMascota
+                                    : getString(R.string.pet_default_label);
+                            tvLabelActividades.setText(getString(R.string.label_actividades_mascota, nombreMostrar));
                         }
                     });
         }
 
-        android.widget.TextView tvContadorActividades = findViewById(R.id.tv_contador_actividades);
-
-        if (currentUser != null) {
-            String prefsName = "PetCarePrefs_" + currentUser.getUid();
-            android.content.SharedPreferences prefsActividades = getSharedPreferences(prefsName, MODE_PRIVATE);
-
-            String historialGuardado = prefsActividades.getString("historial", "");
-            int cantidadActividades = 0;
-
-            if (!historialGuardado.isEmpty()) {
-                String[] registros = historialGuardado.split("\n");
-                cantidadActividades = registros.length;
-            }
-
-            if (tvContadorActividades != null) {
-                tvContadorActividades.setText(String.valueOf(cantidadActividades));
-            }
+        if (activityCountExtra >= 0) {
+            tvContadorActividades.setText(String.valueOf(activityCountExtra));
         }
 
+        Switch switchNotificaciones = findViewById(R.id.switch_notificaciones);
+        Switch switchTips = findViewById(R.id.switch_tips);
+        Switch switchAlimentacion = findViewById(R.id.switch_alimentacion);
+        Switch switchMedicacion = findViewById(R.id.switch_medicacion);
 
-        android.widget.Switch switchNotificaciones = findViewById(R.id.switch_notificaciones);
-        android.widget.Switch switchTips = findViewById(R.id.switch_tips);
+        switchNotificaciones.setOnCheckedChangeListener((buttonView, isChecked) ->
+                Toast.makeText(this, isChecked ? R.string.toast_hydration_on : R.string.toast_hydration_off, Toast.LENGTH_SHORT).show());
 
-        switchNotificaciones.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            if (isChecked) {
-                android.widget.Toast.makeText(ProfileActivity.this, "Recordatorios de hidratación activados", android.widget.Toast.LENGTH_SHORT).show();
-            } else {
-                android.widget.Toast.makeText(ProfileActivity.this, "Recordatorios de hidratación desactivados", android.widget.Toast.LENGTH_SHORT).show();
-            }
-        });
+        switchTips.setOnCheckedChangeListener((buttonView, isChecked) ->
+                Toast.makeText(this, isChecked ? R.string.toast_tips_on : R.string.toast_tips_off, Toast.LENGTH_SHORT).show());
 
-        switchTips.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            if (isChecked) {
-                android.widget.Toast.makeText(ProfileActivity.this, "Tips diarios activados", android.widget.Toast.LENGTH_SHORT).show();
-            } else {
-                android.widget.Toast.makeText(ProfileActivity.this, "Tips diarios desactivados", android.widget.Toast.LENGTH_SHORT).show();
-            }
-        });
+        switchAlimentacion.setOnCheckedChangeListener((buttonView, isChecked) ->
+                Toast.makeText(this, isChecked ? R.string.toast_food_on : R.string.toast_food_off, Toast.LENGTH_SHORT).show());
 
-        android.widget.Switch switchAlimentacion = findViewById(R.id.switch_alimentacion);
-        android.widget.Switch switchMedicacion = findViewById(R.id.switch_medicacion);
-
-
-        switchAlimentacion.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            if (isChecked) {
-                android.widget.Toast.makeText(ProfileActivity.this, "Recordatorios de alimentación activados", android.widget.Toast.LENGTH_SHORT).show();
-            } else {
-                android.widget.Toast.makeText(ProfileActivity.this, "Recordatorios de alimentación desactivados", android.widget.Toast.LENGTH_SHORT).show();
-            }
-        });
-
-        switchMedicacion.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            if (isChecked) {
-                android.widget.Toast.makeText(ProfileActivity.this, "Recordatorios de medicación activados", android.widget.Toast.LENGTH_SHORT).show();
-            } else {
-                android.widget.Toast.makeText(ProfileActivity.this, "Recordatorios de medicación desactivados", android.widget.Toast.LENGTH_SHORT).show();
-            }
-        });
+        switchMedicacion.setOnCheckedChangeListener((buttonView, isChecked) ->
+                Toast.makeText(this, isChecked ? R.string.toast_meds_on : R.string.toast_meds_off, Toast.LENGTH_SHORT).show());
 
         // botón de cerrar sesión
-        botonCerrarSesion.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                mAuth.signOut();
-                Intent intent = new Intent(ProfileActivity.this, LoginActivity.class);
-                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                startActivity(intent);
-            }
+        botonCerrarSesion.setOnClickListener(v -> {
+            mAuth.signOut();
+            Intent intent = new Intent(ProfileActivity.this, LoginActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
         });
     }
 
     @Override
-    public boolean onCreateOptionsMenu(android.view.Menu menu) {
+    public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_main, menu);
         return true;
     }
 
     @Override
-    public boolean onOptionsItemSelected(android.view.MenuItem item) {
+    public boolean onOptionsItemSelected(MenuItem item) {
         int id = item.getItemId();
 
         // flecha para volver

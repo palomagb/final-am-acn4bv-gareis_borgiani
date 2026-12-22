@@ -42,4 +42,6 @@
     <dimen name="text_size_button_small">11sp</dimen>
     <dimen name="text_size_history">16sp</dimen>
     <dimen name="text_size_splash">32sp</dimen>
+    <dimen name="toolbar_margin_top">40dp</dimen>
+    <dimen name="toolbar_elevation">4dp</dimen>
 </resources>
