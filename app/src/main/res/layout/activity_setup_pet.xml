@@ -102,8 +102,11 @@
         android:id="@+id/rgGenero"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:orientation="horizontal">
+        android:layout_marginTop="@dimen/margin_bottom_elements"
+        android:orientation="horizontal"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/editPeso">
 
         <RadioButton
             android:id="@+id/rbMacho"
@@ -116,7 +119,7 @@
             android:id="@+id/rbHembra"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="24dp"
+            android:layout_marginStart="@dimen/fab_margin_end"
             android:text="@string/genero_hembra" />
     </RadioGroup>
 

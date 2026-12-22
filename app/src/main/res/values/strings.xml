@@ -96,4 +96,8 @@
     <string name="toast_register_success">¡Cuenta creada con éxito!</string>
     <string name="toast_save_user_error">Error al guardar datos: %1$s</string>
     <string name="toast_register_error">Error: %1$s</string>
+
+    <string name="toast_enter_email_recover">Ingresá tu email arriba para recuperar la contraseña</string>
+    <string name="toast_recover_email_sent">Te enviamos un correo para restablecer tu contraseña</string>
+    <string name="toast_recover_email_error">No se pudo enviar el correo: %1$s</string>
 </resources>

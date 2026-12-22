@@ -34,6 +34,8 @@ public class LoginActivity extends AppCompatActivity {
         editPassword = findViewById(R.id.editPassword);
         botonLogin = findViewById(R.id.botonLogin);
         botonRegistro = findViewById(R.id.botonRegistro);
+        TextView textRecuperar = findViewById(R.id.textRecuperar);
+        textRecuperar.setOnClickListener(v -> recuperarContrasena());
         barraProgreso = findViewById(R.id.barraProgreso);
 
         botonLogin.setOnClickListener(v -> iniciarSesion());
@@ -84,6 +86,25 @@ public class LoginActivity extends AppCompatActivity {
                         Intent intent = new Intent(LoginActivity.this, SetupPetActivity.class);
                         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                         startActivity(intent);
+                    }
+                });
+    }
+
+    private void recuperarContrasena() {
+        String correo = editCorreo.getText().toString().trim();
+
+        if (correo.isEmpty()) {
+            Toast.makeText(this, R.string.toast_enter_email_recover, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        mAuth.sendPasswordResetEmail(correo)
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        Toast.makeText(LoginActivity.this, R.string.toast_recover_email_sent, Toast.LENGTH_LONG).show();
+                    } else {
+                        String errorMsg = (task.getException() != null) ? task.getException().getMessage() : "";
+                        Toast.makeText(LoginActivity.this, getString(R.string.toast_recover_email_error, errorMsg), Toast.LENGTH_LONG).show();
                     }
                 });
     }
