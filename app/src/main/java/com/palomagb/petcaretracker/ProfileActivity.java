@@ -1,6 +1,7 @@
 package com.palomagb.petcaretracker;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -87,17 +88,36 @@ public class ProfileActivity extends AppCompatActivity {
         Switch switchAlimentacion = findViewById(R.id.switch_alimentacion);
         Switch switchMedicacion = findViewById(R.id.switch_medicacion);
 
-        switchNotificaciones.setOnCheckedChangeListener((buttonView, isChecked) ->
-                Toast.makeText(this, isChecked ? R.string.toast_hydration_on : R.string.toast_hydration_off, Toast.LENGTH_SHORT).show());
+        String prefsName = (currentUser != null) ? "PetCarePrefs_" + currentUser.getUid() : "PetCarePrefs";
+        SharedPreferences preferences = getSharedPreferences(prefsName, MODE_PRIVATE);
 
-        switchTips.setOnCheckedChangeListener((buttonView, isChecked) ->
-                Toast.makeText(this, isChecked ? R.string.toast_tips_on : R.string.toast_tips_off, Toast.LENGTH_SHORT).show());
+        // cargar estado guardado antes de activar los listeners
+        switchNotificaciones.setChecked(preferences.getBoolean("pref_notificaciones", false));
+        switchTips.setChecked(preferences.getBoolean("pref_tips", false));
+        switchAlimentacion.setChecked(preferences.getBoolean("pref_alimentacion", false));
+        switchMedicacion.setChecked(preferences.getBoolean("pref_medicacion", false));
 
-        switchAlimentacion.setOnCheckedChangeListener((buttonView, isChecked) ->
-                Toast.makeText(this, isChecked ? R.string.toast_food_on : R.string.toast_food_off, Toast.LENGTH_SHORT).show());
+        // guardar cada vez que el usuario cambia un switch
+        switchNotificaciones.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            preferences.edit().putBoolean("pref_notificaciones", isChecked).apply();
+            Toast.makeText(this, isChecked ? R.string.toast_hydration_on : R.string.toast_hydration_off, Toast.LENGTH_SHORT).show();
+        });
 
-        switchMedicacion.setOnCheckedChangeListener((buttonView, isChecked) ->
-                Toast.makeText(this, isChecked ? R.string.toast_meds_on : R.string.toast_meds_off, Toast.LENGTH_SHORT).show());
+        switchTips.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            preferences.edit().putBoolean("pref_tips", isChecked).apply();
+            Toast.makeText(this, isChecked ? R.string.toast_tips_on : R.string.toast_tips_off, Toast.LENGTH_SHORT).show();
+        });
+
+        switchAlimentacion.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            preferences.edit().putBoolean("pref_alimentacion", isChecked).apply();
+            Toast.makeText(this, isChecked ? R.string.toast_food_on : R.string.toast_food_off, Toast.LENGTH_SHORT).show();
+        });
+
+        switchMedicacion.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            preferences.edit().putBoolean("pref_medicacion", isChecked).apply();
+            Toast.makeText(this, isChecked ? R.string.toast_meds_on : R.string.toast_meds_off, Toast.LENGTH_SHORT).show();
+        });
+
 
         // botón de cerrar sesión
         botonCerrarSesion.setOnClickListener(v -> {
